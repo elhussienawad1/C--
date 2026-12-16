@@ -1,0 +1,33 @@
+// function declarations, parameters, calls and recursion
+int add(int a, int b) {
+    return a + b;
+}
+
+float average(int a, int b, int c) {
+    return (a + b + c) / 3.0;
+}
+
+void greet(string who) {
+    print("hello");
+    print(who);
+    return;
+}
+
+int fact(int n) {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * fact(n - 1);
+}
+
+bool none() {
+    return true;
+}
+
+int main() {
+    int s = add(1, add(2, 3));
+    float avg = average(s, 2, 3);
+    greet("world");
+    print(fact(5));
+    return 0;
+}

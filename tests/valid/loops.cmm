@@ -1,0 +1,33 @@
+// while, repeat-until and for loops with break / continue
+int main() {
+    int i = 0;
+    int sum = 0;
+
+    while (i < 10) {
+        i++;
+        if (i == 5) {
+            continue;
+        }
+        sum += i;
+    }
+
+    repeat {
+        i--;
+    } until (i == 0);
+
+    for (int j = 0; j < 10; j++) {
+        if (j > 7) {
+            break;
+        }
+        sum = sum + j;
+    }
+
+    for (i = 10; i > 0; i -= 2) {
+        print(i);
+    }
+
+    for (;;) {
+        break;
+    }
+    return sum;
+}

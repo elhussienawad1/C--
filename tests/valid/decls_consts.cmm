@@ -1,0 +1,17 @@
+// variable and constant declarations
+const int MAX = 100;
+const float PI = 3.14, E = 2.71;
+int counter;
+float ratio = 0.5;
+char grade = 'A';
+bool done = false;
+string name = "C minus minus\n";
+int a, b = 2, c;
+
+int main() {
+    int x = 5;
+    const char NL = '\n';
+    string s = "escaped \"quote\"";
+    x = MAX;
+    return 0;
+}

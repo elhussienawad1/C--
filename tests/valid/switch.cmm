@@ -1,0 +1,25 @@
+// switch with fall-through, break and default
+int main() {
+    int day = 3;
+    char c = 'y';
+    switch (day) {
+        case 1:
+            print("one");
+            break;
+        case 2:
+        case 3:
+            print("two or three");
+            break;
+        case -1:
+            print("negative");
+            break;
+        default:
+            print("other");
+    }
+    switch (c) {
+        case 'y': print("yes"); break;
+        case 'n': print("no");
+    }
+    switch (day) { }
+    return 0;
+}

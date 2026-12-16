@@ -1,0 +1,3 @@
+// EXPECT-LINE: 3
+class P { public: P(int a) { } };
+P global(1);

@@ -1,0 +1,1052 @@
+<title>C-- Compiler Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left, one long reading column on the right; stacks on phones. */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --fg: #18202c;
+  --muted: #586374;
+  --line: #dde3ec;
+  --accent: #2454c0;
+  --accent-soft: #e5ecfa;
+  --code-bg: #eef2f7;
+  --c-kw: #7a3dd8;
+  --c-type: #0a7a72;
+  --c-lit: #b0510a;
+  --c-op: #c0245f;
+  --c-id: #18202c;
+  --c-com: #7d8796;
+  --c-err-bg: #fde8e8;
+  --c-err: #b42318;
+  --ok: #18794e;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #171c25; --fg: #e4e9f1; --muted: #9aa5b5; --line: #2a3240;
+    --accent: #7ea6ff; --accent-soft: #1d2a45; --code-bg: #0c1016;
+    --c-kw: #c39bff; --c-type: #4fd1c1; --c-lit: #f3a35c; --c-op: #ff7aa8; --c-id: #e4e9f1; --c-com: #6f7a8a;
+    --c-err-bg: #3a1717; --c-err: #ff8a80; --ok: #5bd39a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #171c25; --fg: #e4e9f1; --muted: #9aa5b5; --line: #2a3240;
+  --accent: #7ea6ff; --accent-soft: #1d2a45; --code-bg: #0c1016;
+  --c-kw: #c39bff; --c-type: #4fd1c1; --c-lit: #f3a35c; --c-op: #ff7aa8; --c-id: #e4e9f1; --c-com: #6f7a8a;
+  --c-err-bg: #3a1717; --c-err: #ff8a80; --ok: #5bd39a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+}
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-block: 32px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 48px;
+}
+nav.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 24px);
+  align-self: start;
+  font-size: 14px;
+}
+nav.toc .label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: toc; }
+nav.toc li { counter-increment: toc; }
+nav.toc a {
+  display: flex; gap: 10px;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+nav.toc a::before { content: counter(toc, decimal-leading-zero); font-family: var(--font-mono); font-size: 12px; opacity: .7; padding-top: 2px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); color: var(--fg); outline: none; }
+
+main { min-width: 0; }
+header.intro { margin-bottom: 40px; }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: .02em;
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 4.5vw, 2.9rem); margin: 8px 0 16px; font-weight: 700; }
+h2 { font-size: 1.75rem; margin: 0 0 12px; font-weight: 600; }
+h3 { font-size: 1.15rem; margin: 28px 0 8px; font-weight: 600; }
+p { margin: 0 0 14px; max-width: 68ch; }
+.lead { font-size: 1.12rem; color: var(--muted); max-width: 62ch; }
+section { padding-top: 48px; margin-top: 48px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+section:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+ul.plain { margin: 0 0 14px; padding-left: 1.2em; max-width: 68ch; }
+ul.plain li { margin-bottom: 6px; }
+a { color: var(--accent); }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+pre {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 0 0 16px;
+  overflow-x: auto;
+  tab-size: 4;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+.file-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+/* syntax colors */
+.t-kw { color: var(--c-kw); font-weight: 600; }
+.t-type { color: var(--c-type); font-weight: 600; }
+.t-lit { color: var(--c-lit); }
+.t-op { color: var(--c-op); }
+.t-id { color: var(--c-id); }
+.t-com { color: var(--c-com); font-style: italic; }
+.t-err { color: var(--c-err); background: var(--c-err-bg); border-radius: 3px; }
+.t-dir { color: var(--c-kw); font-weight: 600; }
+.t-tok { color: var(--c-type); }
+
+/* tables */
+.table-wrap { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-display); font-weight: 600; font-size: 13px; letter-spacing: .03em; color: var(--muted); background: var(--code-bg); }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+
+/* pipeline */
+.pipeline {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px;
+  margin: 18px 0 22px;
+}
+.stage {
+  flex: 1 1 150px; min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.stage.tool { border-color: var(--accent); background: var(--accent-soft); }
+.stage .k { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.stage .n { font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; margin: 2px 0 4px; }
+.stage .d { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.arrow { align-self: center; color: var(--muted); font-family: var(--font-mono); }
+@media (max-width: 700px) { .arrow { transform: rotate(90deg); width: 100%; text-align: center; } }
+
+.note {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin: 0 0 18px;
+  max-width: 72ch;
+  font-size: 15px;
+}
+.note strong { font-family: var(--font-display); }
+
+.two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.two-col > * { min-width: 0; }
+
+/* token chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 18px; }
+.chip {
+  display: inline-flex; flex-direction: column; align-items: center;
+  border: 1px solid var(--line); background: var(--surface);
+  border-radius: 8px; padding: 6px 10px; min-width: 56px;
+}
+.chip .lx { font-family: var(--font-mono); font-size: 15px; }
+.chip .nm { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+/* stepper */
+.stepper { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+.stepper .row { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 10px; }
+.stepper .lbl { font-family: var(--font-display); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.stack, .input { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; align-items: center; }
+.sym {
+  font-family: var(--font-mono); font-size: 13px;
+  padding: 4px 8px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--code-bg);
+}
+.sym.nt { color: var(--c-type); font-weight: 600; }
+.sym.fresh { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.input .sym { opacity: .8; }
+.input .sym:first-child { opacity: 1; border-color: var(--c-op); }
+.action {
+  font-family: var(--font-mono); font-size: 14px; font-weight: 600;
+  padding: 3px 10px; border-radius: 999px; display: inline-block;
+}
+.action.shift { background: var(--accent-soft); color: var(--accent); }
+.action.reduce { background: color-mix(in srgb, var(--c-type) 16%, transparent); color: var(--c-type); }
+.action.accept { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.why { color: var(--muted); font-size: 15px; margin: 8px 0 12px; min-height: 3em; }
+.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button {
+  font: 600 14px var(--font-body);
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+  padding: 7px 14px; border-radius: 7px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button:disabled { opacity: .45; cursor: default; }
+.count { font-family: var(--font-mono); font-size: 13px; color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* playground */
+.play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 860px) { .play { grid-template-columns: minmax(0, 1fr); } }
+textarea {
+  width: 100%; min-height: 320px; resize: vertical;
+  font-family: var(--font-mono); font-size: 13.5px; line-height: 1.6;
+  background: var(--code-bg); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px;
+}
+.tok-out { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.tok-out table { font-size: 13px; }
+.tok-out td { font-family: var(--font-mono); padding: 4px 10px; font-variant-numeric: tabular-nums; }
+.tok-out th { position: sticky; top: 0; }
+.summary { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+.summary .bad { color: var(--c-err); font-weight: 600; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 14px; }
+.steps > li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; }
+.steps > li::before {
+  content: counter(s);
+  font-family: var(--font-display); font-weight: 700;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+.steps > li > div { min-width: 0; }
+.steps p { margin-bottom: 8px; }
+
+dl.gloss { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr); gap: 8px 20px; margin: 0; }
+dl.gloss dt { font-family: var(--font-mono); font-size: 14px; font-weight: 600; }
+dl.gloss dd { margin: 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 560px) { dl.gloss { grid-template-columns: minmax(0, 1fr); } dl.gloss dd { margin-bottom: 8px; } }
+
+@media (max-width: 900px) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  nav.toc { position: static; }
+  nav.toc ol { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="page">
+  <nav class="toc" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol>
+      <li><a href="#overview">What you're building</a></li>
+      <li><a href="#pipeline">The pipeline</a></li>
+      <li><a href="#language">The C-- language</a></li>
+      <li><a href="#walkthrough">One line, start to finish</a></li>
+      <li><a href="#flex">Writing the lexer</a></li>
+      <li><a href="#playground">Try the lexer</a></li>
+      <li><a href="#bison">Writing the parser</a></li>
+      <li><a href="#conflicts">Conflicts</a></li>
+      <li><a href="#build">Building and running</a></li>
+      <li><a href="#tests">Testing</a></li>
+      <li><a href="#extend">Adding a feature</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="intro">
+      <div class="eyebrow">CMPN403 · Phase I · lexer + parser</div>
+      <h1>How the C-- compiler works</h1>
+      <p class="lead">A walkthrough of the project from zero: what a lexer and parser are, how Flex and Bison files are written, the syntax of our language, and how to change any of it yourself.</p>
+    </header>
+
+    <!-- ===================================================== -->
+    <section id="overview">
+      <h2>What you're building</h2>
+      <p>A compiler reads a program written in one language and turns it into something else. Ours reads programs written in <strong>C--</strong> ("C minus minus"), a small language we designed that looks like C++. Source files end in <code>.cmm</code>.</p>
+      <p>Phase I is only the <em>front door</em> of the compiler. It answers one question: <strong>is this program written correctly?</strong> It does not run the program or work out what it means yet. If the program is well-formed, it prints <code>Parse successful</code>. If not, it says which line is wrong.</p>
+      <p>Two tools write most of that code for us:</p>
+      <ul class="plain">
+        <li><strong>Flex</strong> reads <code>src/lexer.l</code>, where we describe what the <em>words</em> of the language look like, and generates C code for a lexer.</li>
+        <li><strong>Bison</strong> reads <code>src/parser.y</code>, where we describe how words combine into <em>sentences</em> (the grammar), and generates C code for a parser.</li>
+      </ul>
+      <p>You never edit the generated C code. You edit the two description files and rerun the tools.</p>
+
+      <h3>The files in the project</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>File</th><th>What it is</th><th>Do you edit it?</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/lexer.l</code></td><td>Flex input: the rules for recognising tokens (keywords, names, numbers, operators).</td><td>Yes</td></tr>
+          <tr><td><code>src/parser.y</code></td><td>Bison input: the grammar of the language.</td><td>Yes</td></tr>
+          <tr><td><code>src/main.cpp</code></td><td>The program's entry point. Opens the file and starts the parser.</td><td>Rarely</td></tr>
+          <tr><td><code>Makefile</code></td><td>The build recipe: runs Bison, Flex and g++ in the right order.</td><td>Rarely</td></tr>
+          <tr><td><code>build/</code></td><td>Code generated by Bison and Flex. Deleted by <code>make clean</code>.</td><td>Never</td></tr>
+          <tr><td><code>tests/valid/</code>, <code>tests/invalid/</code></td><td>Sample C-- programs that must pass or must fail.</td><td>Yes, add more</td></tr>
+          <tr><td><code>run_tests.sh</code></td><td>Runs every test and prints PASS or FAIL.</td><td>Rarely</td></tr>
+          <tr><td><code>docs/language.md</code></td><td>The language reference: token table and syntax.</td><td>Yes</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- ===================================================== -->
+    <section id="pipeline">
+      <h2>The pipeline</h2>
+      <p>Reading a program happens in two stages, the same way you read a sentence: first you recognise the words, then you check the words are in a sensible order.</p>
+
+      <div class="pipeline" role="img" aria-label="Source file goes to the lexer, which produces tokens, which go to the parser, which reports success or a syntax error">
+        <div class="stage"><div class="k">input</div><div class="n">demo.cmm</div><div class="d">Plain text. To the computer it's just a long string of characters.</div></div>
+        <div class="arrow">→</div>
+        <div class="stage tool"><div class="k">src/lexer.l · Flex</div><div class="n">Lexer</div><div class="d">Groups characters into tokens and drops spaces and comments.</div></div>
+        <div class="arrow">→</div>
+        <div class="stage"><div class="k">stream</div><div class="n">Tokens</div><div class="d"><code>INT</code> <code>ID</code> <code>'='</code> <code>INT_LIT</code> <code>';'</code> …</div></div>
+        <div class="arrow">→</div>
+        <div class="stage tool"><div class="k">src/parser.y · Bison</div><div class="n">Parser</div><div class="d">Checks the tokens follow the grammar.</div></div>
+        <div class="arrow">→</div>
+        <div class="stage"><div class="k">output</div><div class="n">Result</div><div class="d"><code>Parse successful</code> or <code>Syntax error at line 4</code></div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="note"><strong>Lexer = spelling.</strong> It knows that <code>while</code> is a keyword, <code>count</code> is a name and <code>3.14</code> is a number. It catches problems like <code>@</code> or an unclosed string. It has no idea whether the words make sense together.</div>
+        <div class="note"><strong>Parser = grammar.</strong> It knows that <code>while</code> must be followed by <code>(</code>, a condition, <code>)</code> and a block. It catches problems like a missing <code>;</code> or <code>x = = 5</code>.</div>
+      </div>
+      <p>The parser is in charge. It asks the lexer for the next token each time it needs one, by calling a function named <code>yylex()</code>. Both tools use the <code>yy</code> prefix for everything they generate.</p>
+      <div class="note"><strong>What Phase II adds.</strong> Later, the parser will also record every variable in a <em>symbol table</em>, check types and generate <em>quadruples</em> (simple instructions like <code>ADD a, b, t1</code>). Phase I builds the foundation they hang on, so you can ignore them for now.</div>
+    </section>
+
+    <!-- ===================================================== -->
+    <section id="language">
+      <h2>The C-- language</h2>
+      <p>C-- looks like C++ with a few deliberate simplifications that keep the grammar clean. If you know some C++, Java or C#, most of this will look familiar. Here is a complete program:</p>
+      <span class="file-tag">tests/valid/classes.cmm (shortened)</span>
+<pre><code class="cmm">// A class with private data, a constructor and methods
+class Point {
+private:
+    int x;
+    int y;
+public:
+    Point(int a, int b) {     // constructor: same name as the class
+        x = a;
+        y = b;
+    }
+    int sum() { return x + y; }
+    void move(int dx, int dy) {
+        x += dx;
+        y += dy;
+    }
+};                            // classes end with a semicolon
+
+int main() {
+    Point q(1, 2);            // create an object
+    q.move(5, 5);             // call a method on it
+    int s = q.sum();
+    print(s);
+    return 0;
+}</code></pre>
+
+      <h3>Types and values</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Type</th><th>Example values</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>int</code></td><td><code>0</code>, <code>42</code></td><td>Whole numbers</td></tr>
+          <tr><td><code>float</code></td><td><code>3.14</code>, <code>0.5</code></td><td>Needs digits on both sides of the dot. <code>.5</code> and <code>1.</code> are errors.</td></tr>
+          <tr><td><code>char</code></td><td><code>'a'</code>, <code>'\n'</code></td><td>One character in single quotes</td></tr>
+          <tr><td><code>bool</code></td><td><code>true</code>, <code>false</code></td><td></td></tr>
+          <tr><td><code>string</code></td><td><code>"hello\n"</code></td><td>Double quotes, can't span lines</td></tr>
+          <tr><td><code>void</code></td><td></td><td>Only as a function's return type</td></tr>
+          <tr><td>any class name</td><td><code>Point p;</code></td><td>Objects</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Declarations</h3>
+<pre><code class="cmm">int counter;                 // declared, no value yet
+float ratio = 0.5;           // declared with a value
+int a, b = 2, c;             // several at once
+const int MAX = 100;         // constants must have a value
+Point p;                     // an object
+Point q(1, 2);               // an object built by the constructor (inside functions only)</code></pre>
+      <p>Variables can be declared anywhere inside a block, not just at the top.</p>
+
+      <h3>Statements</h3>
+<pre><code class="cmm">x = 5;          x += 2;     x -= 1;     x *= 3;     x /= 2;
+x++;            x--;
+print(x);
+return x;       return;
+break;          continue;</code></pre>
+      <p>Assignment is a <strong>statement</strong>, not an expression, so <code>a = b = 3;</code> and <code>if (x = 5)</code> are errors. This removes a whole class of bugs and keeps the grammar simple.</p>
+
+      <h3>Control flow</h3>
+      <p>The bodies of <code>if</code>, <code>else</code>, loops and <code>switch</code> <strong>must</strong> use braces, even for one line. The one exception is <code>else if</code>.</p>
+<pre><code class="cmm">if (x &gt; 0) {
+    s = 1;
+} else if (x &lt; 0) {
+    s = -1;
+} else {
+    s = 0;
+}
+
+while (i &lt; 10) {
+    i++;
+}
+
+repeat {                       // runs at least once,
+    i--;                       // stops when the condition becomes TRUE
+} until (i == 0);
+
+for (int j = 0; j &lt; 10; j++) {  // any of the three parts may be empty
+    sum += j;
+}
+
+switch (day) {
+    case 1:  print("one"); break;
+    case 2:                     // falls through to case 3
+    case 3:  print("two or three"); break;
+    default: print("other");
+}</code></pre>
+
+      <h3>Expressions and operator priority</h3>
+      <p>Operators lower in this table bind tighter, so <code>a + b * c</code> means <code>a + (b * c)</code>.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Priority</th><th>Operators</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>1 (lowest)</td><td><code>||</code></td><td>logical or</td></tr>
+          <tr><td>2</td><td><code>&amp;&amp;</code></td><td>logical and</td></tr>
+          <tr><td>3</td><td><code>==</code> <code>!=</code></td><td>equality. Can't be chained.</td></tr>
+          <tr><td>4</td><td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td><td>comparison. <code>a &lt; b &lt; c</code> is an error.</td></tr>
+          <tr><td>5</td><td><code>+</code> <code>-</code></td><td>add, subtract</td></tr>
+          <tr><td>6</td><td><code>*</code> <code>/</code> <code>%</code></td><td>multiply, divide, remainder</td></tr>
+          <tr><td>7 (highest)</td><td><code>-x</code> <code>!x</code></td><td>negate, not</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Functions and classes</h3>
+<pre><code class="cmm">int add(int a, int b) {      // functions live at the top level only
+    return a + b;
+}
+
+class Rect {
+public:                      // members are private until a public: label
+    Point topLeft;           // a field can be another object
+    int width() { return 10; }
+};
+
+int main() {
+    Rect box;
+    box.topLeft.move(1, 1);  // chained member access
+    int w = box.width();
+    return add(w, 1);
+}</code></pre>
+      <p>Inside a method, fields are used by their bare name (<code>x</code>, not <code>this.x</code>). There's no <code>this</code> keyword. A parameter with the same name as a field hides that field.</p>
+
+      <h3>Program shape</h3>
+      <p>The top level of a file can only contain declarations: global variables, constants, functions and classes. Statements like <code>x = 5;</code> must be inside a function. Execution starts at <code>int main()</code>. Comments are <code>// to end of line</code> and <code>/* across lines */</code>.</p>
+    </section>
+
+    <!-- ===================================================== -->
+    <section id="walkthrough">
+      <h2>One line, start to finish</h2>
+      <p>Here is what happens to a single statement inside <code>main</code>:</p>
+<pre><code class="cmm">x = a + b * 2;</code></pre>
+
+      <h3>Step 1: the lexer makes tokens</h3>
+      <p>The lexer scans left to right and turns the text into this list. Each token has a <strong>name</strong> (its kind) and a <strong>lexeme</strong> (the exact text). The parser mostly cares about the name; the lexeme is kept for later.</p>
+      <div class="chips" aria-label="Token list">
+        <div class="chip"><span class="lx t-id">x</span><span class="nm">ID</span></div>
+        <div class="chip"><span class="lx t-op">=</span><span class="nm">'='</span></div>
+        <div class="chip"><span class="lx t-id">a</span><span class="nm">ID</span></div>
+        <div class="chip"><span class="lx t-op">+</span><span class="nm">'+'</span></div>
+        <div class="chip"><span class="lx t-id">b</span><span class="nm">ID</span></div>
+        <div class="chip"><span class="lx t-op">*</span><span class="nm">'*'</span></div>
+        <div class="chip"><span class="lx t-lit">2</span><span class="nm">INT_LIT</span></div>
+        <div class="chip"><span class="lx t-op">;</span><span class="nm">';'</span></div>
+      </div>
+      <p>The spaces are gone. Comments would be gone too.</p>
+
+      <h3>Step 2: the parser checks the grammar</h3>
+      <p>Bison builds a <em>shift-reduce</em> parser. It keeps a <strong>stack</strong> and has exactly two moves:</p>
+      <ul class="plain">
+        <li><strong>Shift:</strong> take the next token from the input and push it on the stack.</li>
+        <li><strong>Reduce:</strong> the top of the stack matches the right-hand side of a grammar rule, so replace those symbols with the rule's name. For example, the rule <code>lvalue : ID</code> turns <code>ID</code> into <code>lvalue</code>.</li>
+      </ul>
+      <p>If it reduces everything down to a statement, the line is valid. If it gets stuck, with no legal move, that's a syntax error. Step through it:</p>
+
+      <div class="stepper" id="stepper">
+        <div class="row"><div class="lbl">Stack</div><div class="stack" id="st-stack"></div></div>
+        <div class="row"><div class="lbl">Input</div><div class="input" id="st-input"></div></div>
+        <div class="row"><div class="lbl">Move</div><div><span class="action" id="st-action"></span></div></div>
+        <p class="why" id="st-why"></p>
+        <div class="controls">
+          <button type="button" id="st-prev">Back</button>
+          <button type="button" class="primary" id="st-next">Next step</button>
+          <button type="button" id="st-reset">Start over</button>
+          <span class="count" id="st-count"></span>
+        </div>
+      </div>
+      <p>The rules it used, copied from <code>src/parser.y</code> and trimmed:</p>
+<pre><code class="grammar">simple_stmt : lvalue '=' expr ;
+lvalue      : ID ;
+expr        : expr '+' expr
+            | expr '*' expr
+            | lvalue
+            | literal ;
+literal     : INT_LIT ;</code></pre>
+
+      <h3>The result: a parse tree</h3>
+      <p>The sequence of reductions forms a tree. Notice <code>b * 2</code> sits deeper than <code>+</code>, which is how the priority rules show up: the multiplication is grouped first.</p>
+<pre><code>stmt
+├── simple_stmt
+│   ├── lvalue ── ID  (x)
+│   ├── '='
+│   └── expr
+│       ├── expr ── lvalue ── ID  (a)
+│       ├── '+'
+│       └── expr
+│           ├── expr ── lvalue ── ID  (b)
+│           ├── '*'
+│           └── expr ── literal ── INT_LIT  (2)
+└── ';'</code></pre>
+      <p>In Phase I we don't build this tree in memory. The parser walks through it and throws it away. In Phase II, each reduction will also run a small piece of our code, for example to emit <code>MUL b, 2, t1</code> when it reduces <code>expr '*' expr</code>.</p>
+    </section>
+
+    <!-- ===================================================== -->
+    <section id="flex">
+      <h2>Writing the lexer (Flex)</h2>
+      <p>A Flex file is a list of <strong>pattern → action</strong> pairs. The pattern is a regular expression describing some text. The action is C++ code that runs when that text is found, and usually it just returns a token name to the parser.</p>
+
+      <h3>The file has three parts, split by <code>%%</code></h3>
+<pre><code class="grammar">%{
+    /* Part 1a: C++ code copied to the top of the generated file
+       (#include lines, helper functions, global variables). */
+%}
+%option noyywrap yylineno     /* Part 1b: options and named patterns */
+DIGIT    [0-9]
+
+%%
+    /* Part 2: the rules. One per line: pattern, then { action }. */
+"while"      { return WHILE; }
+{DIGIT}+     { yylval.ival = atoi(yytext); return INT_LIT; }
+
+%%
+    /* Part 3: extra C++ code copied to the bottom (often empty). */</code></pre>
+
+      <h3>Pattern syntax</h3>
+      <p>Patterns are regular expressions. These are the pieces our lexer uses:</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Pattern</th><th>Matches</th><th>Example match</th></tr></thead>
+        <tbody>
+          <tr><td><code>"while"</code></td><td>exactly that text</td><td><code>while</code></td></tr>
+          <tr><td><code>[0-9]</code></td><td>one character from the set</td><td><code>7</code></td></tr>
+          <tr><td><code>[A-Za-z_]</code></td><td>one letter or underscore</td><td><code>q</code></td></tr>
+          <tr><td><code>[^"\n]</code></td><td>any character <em>except</em> those listed</td><td><code>a</code></td></tr>
+          <tr><td><code>X+</code></td><td>one or more X</td><td><code>[0-9]+</code> → <code>2024</code></td></tr>
+          <tr><td><code>X*</code></td><td>zero or more X</td><td><code>[a-z]*</code> → nothing, or <code>abc</code></td></tr>
+          <tr><td><code>X?</code></td><td>X is optional</td><td><code>-?[0-9]+</code> → <code>-3</code></td></tr>
+          <tr><td><code>X|Y</code></td><td>X or Y</td><td><code>"&amp;&amp;"|"and"</code></td></tr>
+          <tr><td><code>(...)</code></td><td>grouping</td><td><code>(ab)+</code> → <code>abab</code></td></tr>
+          <tr><td><code>.</code></td><td>any single character except newline</td><td><code>@</code></td></tr>
+          <tr><td><code>{DIGIT}</code></td><td>a named pattern defined in part 1</td><td></td></tr>
+          <tr><td><code>\n</code> <code>\t</code> <code>\.</code></td><td>newline, tab, a literal dot</td><td></td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Two rules decide which pattern wins</h3>
+      <ol class="steps">
+        <li><div><p><strong>Longest match wins.</strong> On <code>integer</code>, the keyword rule <code>"int"</code> matches 3 characters but the identifier rule matches all 7, so it's an identifier. On <code>&lt;=</code>, the rule for <code>"&lt;="</code> beats the one for <code>&lt;</code>.</p></div></li>
+        <li><div><p><strong>On a tie, the earlier rule wins.</strong> On <code>int</code>, both <code>"int"</code> and the identifier rule match 3 characters. The keyword rule comes first in the file, so <code>int</code> is a keyword. <strong>That's why all keywords are listed before the identifier rule.</strong></p></div></li>
+      </ol>
+
+      <h3>Real rules from <code>src/lexer.l</code></h3>
+<pre><code class="grammar">[ \t\r\n]+              { /* skip whitespace: no return, so no token */ }
+"//"[^\n]*              { /* skip a line comment */ }
+
+"int"                   { return INT; }      /* keywords first ... */
+"while"                 { return WHILE; }
+"class"                 { return CLASS; }
+
+"=="                    { return EQ; }       /* two-character operators */
+"&amp;&amp;"                    { return AND; }
+"++"                    { return INC; }
+
+[-+*/%&lt;&gt;=!(){};,:.]     { return yytext[0]; }  /* one-character tokens: the
+                                                  character is its own token */
+
+{DIGIT}+"."{DIGIT}+     { yylval.fval = atof(yytext); return FLOAT_LIT; }
+{DIGIT}+                { yylval.ival = atoi(yytext); return INT_LIT; }
+
+{ID}                    { yylval.sval = strdup(yytext); return ID; }  /* ... identifiers after */
+
+.                       { lex_error("illegal character", yytext); }  /* anything else */</code></pre>
+
+      <h3>The variables Flex gives you</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>What it holds</th></tr></thead>
+        <tbody>
+          <tr><td><code>yytext</code></td><td>The text that just matched, e.g. <code>"count"</code>.</td></tr>
+          <tr><td><code>yyleng</code></td><td>Its length.</td></tr>
+          <tr><td><code>yylineno</code></td><td>The current line number. We turned it on with <code>%option yylineno</code> and use it in every error message.</td></tr>
+          <tr><td><code>yylval</code></td><td>Where you put a token's <em>value</em> for the parser. The parser only receives the token's name from <code>return</code>, so a number's actual value or an identifier's spelling travels separately in <code>yylval</code>.</td></tr>
+          <tr><td><code>yyin</code></td><td>The file being read. <code>main.cpp</code> sets it.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Where do <code>INT</code>, <code>WHILE</code> and <code>ID</code> come from?</h3>
+      <p>They are declared in <code>parser.y</code> with <code>%token</code>. Bison gives each a number and writes them to <code>build/parser.tab.h</code>. The lexer does <code>#include "parser.tab.h"</code> so both sides agree on the numbers. Single characters like <code>';'</code> don't need declaring: their character code is their token number.</p>
+
+      <h3>Start conditions: lexing in a different mode</h3>
+      <p>A block comment can span many lines and contain anything. Our lexer switches into a special <code>COMMENT</code> mode when it sees <code>/*</code>. In that mode only the <code>&lt;COMMENT&gt;</code> rules apply, until <code>*/</code> switches back.</p>
+<pre><code class="grammar">%x COMMENT                                   /* declare the mode (part 1) */
+
+"/*"               { BEGIN(COMMENT); }        /* enter the mode */
+&lt;COMMENT&gt;"*/"      { BEGIN(INITIAL); }        /* leave it */
+&lt;COMMENT&gt;[^*\n]+   { }                        /* ignore everything else */
+&lt;COMMENT&gt;&lt;&lt;EOF&gt;&gt;   { /* file ended inside a comment: report an error */ }</code></pre>
+    </section>
+
+    <!-- ===================================================== -->
+    <section id="playground">
+      <h2>Try the lexer</h2>
+      <p>Type any C-- code on the left. The table shows the tokens our lexer would produce. Try a typo like <code>@</code>, <code>9lives</code> or an unclosed <code>"string</code>.</p>
+      <div class="note">This is a JavaScript copy of the rules in <code>src/lexer.l</code>, made for learning. The real lexer is the one Flex generates. To see its output, run <code>./compiler -t yourfile.cmm</code>.</div>
+      <div class="play">
+        <div>
+          <label for="pg-src" class="file-tag">your code</label>
+          <textarea id="pg-src" spellcheck="false" aria-label="C-- source code">// edit me
+class Counter {
+public:
+    int count;
+    void tick() { count += 1; }
+};
+
+int main() {
+    Counter c;
+    float avg = 2.5;
+    if (avg &gt;= 2.0 &amp;&amp; !false) {
+        c.tick();
+    }
+    print("done\n");
+    return 0;
+}</textarea>
+        </div>
+        <div>
+          <span class="file-tag">token stream</span>
+          <div class="tok-out"><table>
+            <thead><tr><th>Line</th><th>Token</th><th>Lexeme</th></tr></thead>
+            <tbody id="pg-out"></tbody>
+          </table></div>
+          <p class="summary" id="pg-sum"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <section id="bison">
+      <h2>Writing the parser (Bison)</h2>
+      <p>A Bison file describes the language's grammar: which sequences of tokens make a valid program. Bison turns that description into a parser function, <code>yyparse()</code>.</p>
+
+      <h3>The file has four parts</h3>
+<pre><code class="grammar">%{
+    /* 1. C++ code copied to the top (#includes, declarations). */
+%}
+
+    /* 2. Declarations: token names, value types, operator priority. */
+%union { char* sval; int ival; double fval; char cval; }
+%token INT FLOAT WHILE IF ELSE ...
+%token &lt;sval&gt; ID
+%left '+' '-'
+
+%%
+    /* 3. Grammar rules (the main part). */
+%%
+
+    /* 4. C++ code copied to the bottom (yyerror, helpers). */</code></pre>
+
+      <h3>How a grammar rule is written</h3>
+<pre><code class="grammar">if_stmt
+    : IF '(' expr ')' block
+    | IF '(' expr ')' block ELSE block
+    | IF '(' expr ')' block ELSE if_stmt
+    ;</code></pre>
+      <p>Read it as: "an <code>if_stmt</code> <strong>is</strong> <code>IF</code>, then <code>(</code>, then an <code>expr</code>, then <code>)</code>, then a <code>block</code>; <strong>or</strong> the same followed by <code>ELSE</code> and a block; <strong>or</strong> followed by <code>ELSE</code> and another <code>if_stmt</code>."</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Piece</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>if_stmt</code> (lowercase)</td><td>A <strong>nonterminal</strong>: a name for a pattern, defined by its own rules.</td></tr>
+          <tr><td><code>IF</code>, <code>ID</code> (uppercase)</td><td>A <strong>terminal</strong>: a token that comes straight from the lexer.</td></tr>
+          <tr><td><code>'('</code></td><td>A one-character token, written in single quotes.</td></tr>
+          <tr><td><code>:</code></td><td>"is made of"</td></tr>
+          <tr><td><code>|</code></td><td>"or": another way to make the same thing</td></tr>
+          <tr><td><code>;</code></td><td>end of this rule</td></tr>
+          <tr><td><code>%empty</code></td><td>"nothing": the rule can match zero tokens</td></tr>
+        </tbody>
+      </table></div>
+      <p>The third alternative is how <code>else if</code> chains work: after <code>ELSE</code> you can have another whole <code>if_stmt</code>, which can itself end in <code>ELSE if_stmt</code>, and so on.</p>
+
+      <h3>Lists are written with recursion</h3>
+      <p>Grammars have no "repeat" symbol. To say "zero or more statements", a rule refers to itself:</p>
+<pre><code class="grammar">stmts
+    : %empty           /* zero statements, or */
+    | stmts stmt       /* some statements followed by one more */
+    ;</code></pre>
+      <p>For <code>a; b; c;</code> the parser builds it up as <em>empty</em> → <em>empty a</em> → <em>(empty a) b</em> → <em>((empty a) b) c</em>. For comma-separated lists like function arguments, the comma goes in the recursive part:</p>
+<pre><code class="grammar">arg_list
+    : expr
+    | arg_list ',' expr
+    ;</code></pre>
+
+      <h3>Operator priority without extra rules</h3>
+      <p>The expression grammar is written the obvious way, which on its own is ambiguous: should <code>a - b - c</code> be <code>(a - b) - c</code> or <code>a - (b - c)</code>?</p>
+<pre><code class="grammar">expr : expr '+' expr | expr '-' expr | expr '*' expr | ... ;</code></pre>
+      <p>The declarations in part 2 settle it. Each line binds tighter than the one above it.</p>
+<pre><code class="grammar">%left OR                 /* lowest priority                          */
+%left AND
+%nonassoc EQ NE          /* nonassoc: a == b == c is an error        */
+%nonassoc '&lt;' '&gt;' LE GE
+%left '+' '-'            /* left: a - b - c means (a - b) - c         */
+%left '*' '/' '%'
+%precedence UMINUS '!'   /* highest priority                         */</code></pre>
+      <p>Minus is both "subtract" and "negate". The rule <code>'-' expr %prec UMINUS</code> tells Bison to use <code>UMINUS</code>'s high priority for the negation case, so <code>-a * b</code> means <code>(-a) * b</code>.</p>
+
+      <h3>Token values and <code>%union</code></h3>
+      <p><code>%union</code> lists the kinds of value a token can carry. <code>%token &lt;sval&gt; ID</code> says an <code>ID</code> carries a string, which the lexer stored in <code>yylval.sval</code>. Phase I mostly ignores values. They matter in Phase II.</p>
+
+      <h3>Actions: code that runs on a reduce</h3>
+      <p>Any alternative can be followed by C++ code in braces. It runs when the parser reduces by that rule. <code>$1</code>, <code>$2</code>, … are the values of the symbols on the right, and <code>$$</code> is the value of the result. Our Phase I rules have no actions. A Phase II rule will look something like this:</p>
+<pre><code class="grammar">expr : expr '+' expr   { $$ = newTemp(); emit("ADD", $1, $3, $$); }   /* Phase II preview */</code></pre>
+
+      <h3>Errors</h3>
+      <p>When the parser has no legal move, it calls <code>yyerror()</code>, which we wrote in part 4. Ours prints the line and the token it was looking at, then parsing stops:</p>
+<pre><code>Syntax error at line 4 near 'x'</code></pre>
+
+      <h3>A tour of our grammar</h3>
+      <p>Read <code>src/parser.y</code> from the top. The rules are grouped like this:</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Group</th><th>Main nonterminals</th><th>What they describe</th></tr></thead>
+        <tbody>
+          <tr><td>Program</td><td><code>program</code>, <code>top_decl</code></td><td>A file is a list of global declarations.</td></tr>
+          <tr><td>Types</td><td><code>type</code>, <code>prim_type</code></td><td><code>int</code>, <code>float</code>, … or a class name (<code>ID</code>).</td></tr>
+          <tr><td>Declarations</td><td><code>var_decl</code>, <code>local_var_decl</code>, <code>const_decl</code></td><td>Variables, with or without a value. The <code>local_</code> version also allows <code>Point p(1, 2)</code>.</td></tr>
+          <tr><td>Functions</td><td><code>func_decl</code>, <code>params</code></td><td><code>type name(params) { ... }</code></td></tr>
+          <tr><td>Classes</td><td><code>class_decl</code>, <code>member</code></td><td>Access labels, fields, methods, constructors.</td></tr>
+          <tr><td>Statements</td><td><code>block</code>, <code>stmt</code>, <code>simple_stmt</code>, <code>if_stmt</code>, …</td><td>Everything that goes inside a function body.</td></tr>
+          <tr><td>Expressions</td><td><code>expr</code>, <code>lvalue</code>, <code>call</code>, <code>literal</code></td><td>Values, operators, <code>p.x</code>, <code>f(1)</code>, <code>p.m(2)</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <p>An <code>lvalue</code> is anything that can sit on the left of <code>=</code>. Its rule is recursive, which is what gives us chains like <code>box.topLeft.x</code> for free:</p>
+<pre><code class="grammar">lvalue
+    : ID                  /* x                         */
+    | lvalue '.' ID       /* p.x, then (p.x).y, and so on */
+    ;</code></pre>
+    </section>
+
+    <!-- ===================================================== -->
+    <section id="conflicts">
+      <h2>Conflicts, and how we avoided them</h2>
+      <p>Bison needs the grammar to be decidable by looking at <strong>one token ahead</strong>. When it can't decide, it reports a <strong>conflict</strong>:</p>
+      <ul class="plain">
+        <li><strong>Shift/reduce:</strong> it could either reduce what's on the stack or shift the next token, and the grammar allows both.</li>
+        <li><strong>Reduce/reduce:</strong> two different rules match the top of the stack.</li>
+      </ul>
+      <p>Bison still produces a parser by picking one option, but it may not be the one you meant. Our grammar has <strong>zero conflicts</strong>. These are the places they would have appeared:</p>
+
+      <h3>The dangling else</h3>
+<pre><code class="cmm">if (a) if (b) x = 1; else x = 2;    // which if does the else belong to?</code></pre>
+      <p>In C++ this is ambiguous and needs a special rule. We made braces mandatory, so the code above isn't valid C--. With braces, the answer is always visible.</p>
+
+      <h3>Declaration or statement?</h3>
+<pre><code class="cmm">Point p;      // declaration: type then name
+p = q;        // assignment
+p.move(1);    // method call</code></pre>
+      <p>All three start with an identifier. The parser can't know what the first <code>ID</code> is until it sees the <em>second</em> token: another <code>ID</code> means a declaration, while <code>=</code>, <code>.</code> or <code>(</code> means a statement. Because Bison looks one token ahead, the rules are arranged so that one-token lookahead is enough.</p>
+
+      <h3>Object or function at the top level?</h3>
+<pre><code class="cmm">Point p(1, 2);         // an object?
+Point p(int a) { }     // or a function?</code></pre>
+      <p>Both start with <code>Point p (</code>, and the difference only shows up later. We avoided the conflict by allowing <code>Point p(1, 2);</code> only inside functions, where function definitions can't appear. At the top level you write <code>Point p;</code> instead.</p>
+
+      <div class="note"><strong>When you change the grammar:</strong> run <code>make</code> and read Bison's output. If it prints "shift/reduce conflicts", the <code>-Wcounterexamples</code> flag in our Makefile shows an example input that is ambiguous. Fix those before moving on.</div>
+    </section>
+
+    <!-- ===================================================== -->
+    <section id="build">
+      <h2>Building and running</h2>
+      <p><code>make</code> runs three tools in order:</p>
+      <div class="pipeline" role="img" aria-label="parser.y goes through bison to make parser.tab.c and parser.tab.h; lexer.l goes through flex to make lex.yy.c; g++ combines them with main.cpp into the compiler program">
+        <div class="stage"><div class="k">step 1</div><div class="n">bison -d parser.y</div><div class="d">Writes <code>build/parser.tab.c</code> (the parser) and <code>build/parser.tab.h</code> (the token numbers).</div></div>
+        <div class="arrow">→</div>
+        <div class="stage"><div class="k">step 2</div><div class="n">flex lexer.l</div><div class="d">Writes <code>build/lex.yy.c</code>. It includes <code>parser.tab.h</code>, which is why Bison runs first.</div></div>
+        <div class="arrow">→</div>
+        <div class="stage"><div class="k">step 3</div><div class="n">g++</div><div class="d">Compiles both generated files plus <code>main.cpp</code> into one program: <code>./compiler</code>.</div></div>
+      </div>
+
+      <h3>Commands</h3>
+<pre><code>sudo apt install -y flex bison   # once, to install the tools
+make                             # build ./compiler
+./compiler tests/valid/demo.cmm  # parse a file
+./compiler -t tests/valid/demo.cmm   # also print every token first
+make test                        # run every test
+make clean                       # delete generated files</code></pre>
+
+      <h3>What <code>main.cpp</code> does</h3>
+      <ol class="steps">
+        <li><div><p>Reads the command line. <code>-t</code> turns on the token dump, and the other argument is the file name.</p></div></li>
+        <li><div><p>Opens the file and points <code>yyin</code> at it, so the lexer reads from it.</p></div></li>
+        <li><div><p>With <code>-t</code>, calls <code>yylex()</code> in a loop to print every token, then rewinds the file.</p></div></li>
+        <li><div><p>Calls <code>yyparse()</code>. That one call runs the whole parse, pulling tokens from <code>yylex()</code> as it goes. It returns 0 if the program is valid.</p></div></li>
+        <li><div><p>Prints <code>Parse successful</code> and exits with code 0, or prints <code>Parse failed</code> and exits with code 1.</p></div></li>
+      </ol>
+    </section>
+
+    <!-- ===================================================== -->
+    <section id="tests">
+      <h2>Testing</h2>
+      <p>Every test is a small <code>.cmm</code> program.</p>
+      <ul class="plain">
+        <li><code>tests/valid/</code> holds programs that <strong>must</strong> parse: one per feature (loops, switch, classes, …) and a combined <code>demo.cmm</code>.</li>
+        <li><code>tests/invalid/</code> holds programs that <strong>must fail</strong>. The first line says which line the error should be reported on:</li>
+      </ul>
+      <span class="file-tag">tests/invalid/missing_semicolon.cmm</span>
+<pre><code class="cmm">// EXPECT-LINE: 4
+int main() {
+    int x = 5
+    x = 6;
+    return 0;
+}</code></pre>
+      <p>The missing <code>;</code> is on line 3, but the error is on line 4. The parser only notices a problem when it reads the next token, <code>x</code>, and that token is on line 4. Parsers report where they got stuck, which is often just after the real mistake.</p>
+      <p><code>make test</code> runs all of them and prints a line per file, then a total like <code>22 passed, 0 failed</code>. When you add a feature, add a valid test for it and an invalid test for its most likely mistake.</p>
+    </section>
+
+    <!-- ===================================================== -->
+    <section id="extend">
+      <h2>Adding a feature: a worked example</h2>
+      <p>Say the team wants C++'s <code>do { ... } while (cond);</code> loop. Every new feature follows the same path through the files.</p>
+      <ol class="steps">
+        <li><div>
+          <p><strong>Lexer: teach it the new word.</strong> In <code>src/lexer.l</code>, add a rule next to the other keywords, which must be above the <code>{ID}</code> rule.</p>
+<pre><code class="grammar">"do"                    { return DO; }</code></pre>
+        </div></li>
+        <li><div>
+          <p><strong>Parser: declare the token.</strong> In <code>src/parser.y</code>, add <code>DO</code> to a <code>%token</code> line.</p>
+<pre><code class="grammar">%token IF ELSE WHILE REPEAT UNTIL FOR SWITCH CASE DEFAULT BREAK CONTINUE RETURN DO</code></pre>
+        </div></li>
+        <li><div>
+          <p><strong>Parser: add the grammar.</strong> Add an alternative to <code>stmt</code>.</p>
+<pre><code class="grammar">stmt
+    : ...
+    | REPEAT block UNTIL '(' expr ')' ';'
+    | DO block WHILE '(' expr ')' ';'          /* new */
+    ...</code></pre>
+        </div></li>
+        <li><div>
+          <p><strong>Build and check for conflicts.</strong> Run <code>make</code>. If Bison prints nothing about conflicts, the grammar is still unambiguous.</p>
+        </div></li>
+        <li><div>
+          <p><strong>Test.</strong> Add <code>tests/valid/do_while.cmm</code> using the loop, and <code>tests/invalid/do_missing_while.cmm</code> with a mistake. Then run <code>make test</code>.</p>
+        </div></li>
+        <li><div>
+          <p><strong>Document.</strong> Add <code>DO</code> to the token table in <code>docs/language.md</code>. The final report needs a list of every token.</p>
+        </div></li>
+      </ol>
+    </section>
+
+    <!-- ===================================================== -->
+    <section id="glossary">
+      <h2>Glossary</h2>
+      <dl class="gloss">
+        <dt>token</dt><dd>One "word" of the program, such as a keyword, name, number or operator. It has a kind (<code>ID</code>) and the text that matched (<code>count</code>).</dd>
+        <dt>lexeme</dt><dd>The exact text of a token.</dd>
+        <dt>lexer / scanner</dt><dd>Turns characters into tokens. Generated by Flex from <code>lexer.l</code>.</dd>
+        <dt>parser</dt><dd>Checks the tokens follow the grammar. Generated by Bison from <code>parser.y</code>.</dd>
+        <dt>regular expression</dt><dd>A pattern describing text, used in the lexer.</dd>
+        <dt>grammar</dt><dd>The set of rules describing every valid program.</dd>
+        <dt>terminal</dt><dd>A grammar symbol that is a token (uppercase, or <code>';'</code>).</dd>
+        <dt>nonterminal</dt><dd>A grammar symbol defined by rules (lowercase, like <code>expr</code>).</dd>
+        <dt>rule / production</dt><dd>One line of the grammar: <code>lvalue : ID ;</code></dd>
+        <dt>parse tree</dt><dd>The tree showing which rules built the program.</dd>
+        <dt>shift</dt><dd>The parser moves the next token onto its stack.</dd>
+        <dt>reduce</dt><dd>The parser replaces the right side of a rule on its stack with the rule's name.</dd>
+        <dt>lookahead</dt><dd>The next token, which the parser peeks at to decide what to do.</dd>
+        <dt>LALR(1)</dt><dd>The kind of parser Bison builds: a shift-reduce parser that looks one token ahead.</dd>
+        <dt>conflict</dt><dd>A place where the grammar allows two moves. Our grammar has none.</dd>
+        <dt>precedence</dt><dd>Which operator groups first: <code>*</code> before <code>+</code>.</dd>
+        <dt>associativity</dt><dd>How the same operator groups: left means <code>a-b-c</code> is <code>(a-b)-c</code>.</dd>
+        <dt>yylex()</dt><dd>The lexer function. Returns the next token.</dd>
+        <dt>yyparse()</dt><dd>The parser function. Parses the whole file.</dd>
+        <dt>yytext, yylineno, yylval</dt><dd>The matched text, the current line, and the token's value.</dd>
+        <dt>symbol table</dt><dd>Phase II: a record of every name declared in the program and its type.</dd>
+        <dt>quadruple</dt><dd>Phase II: a simple four-part instruction, e.g. <code>ADD a, b, t1</code>.</dd>
+      </dl>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  /* ---------------- tokenizer: a JS mirror of src/lexer.l ---------------- */
+  var KEYWORDS = ["int","float","char","bool","string","void","const","if","else","while","repeat","until",
+    "for","switch","case","default","break","continue","return","class","public","private","print","true","false"];
+  var TYPES = { int:1, float:1, char:1, bool:1, string:1, void:1 };
+  var MULTI = [["==","EQ"],["!=","NE"],["<=","LE"],[">=","GE"],["&&","AND"],["||","OR"],
+    ["+=","PLUS_ASSIGN"],["-=","MINUS_ASSIGN"],["*=","MUL_ASSIGN"],["/=","DIV_ASSIGN"],["++","INC"],["--","DEC"]];
+  var SINGLE = "-+*/%<>=!(){};,:.";
+
+  function tokenize(src) {
+    var out = [], i = 0, line = 1, m;
+    function push(kind, name, text, cls, startLine) { out.push({ kind: kind, name: name, text: text, cls: cls, line: startLine || line }); }
+    function count(t) { for (var k = 0; k < t.length; k++) if (t[k] === "\n") line++; }
+    while (i < src.length) {
+      var rest = src.slice(i);
+      if ((m = /^[ \t\r\n]+/.exec(rest))) { push("ws", null, m[0], null); count(m[0]); i += m[0].length; continue; }
+      if ((m = /^\/\/[^\n]*/.exec(rest))) { push("com", null, m[0], "t-com"); i += m[0].length; continue; }
+      if (rest.startsWith("/*")) {
+        var end = rest.indexOf("*/", 2), startL = line;
+        if (end < 0) { push("err", "unterminated block comment", rest, "t-err", startL); count(rest); i = src.length; continue; }
+        var c = rest.slice(0, end + 2); push("com", null, c, "t-com"); count(c); i += c.length; continue;
+      }
+      var hit = null;
+      for (var k = 0; k < MULTI.length; k++) if (rest.startsWith(MULTI[k][0])) { hit = MULTI[k]; break; }
+      if (hit) { push("tok", hit[1], hit[0], "t-op"); i += 2; continue; }
+      if (SINGLE.indexOf(rest[0]) >= 0 && !/^\.\d/.test(rest) ) { push("tok", "'" + rest[0] + "'", rest[0], "t-op"); i += 1; continue; }
+      if ((m = /^\d+[A-Za-z_][A-Za-z0-9_]*/.exec(rest))) { push("err", "invalid identifier (starts with a digit)", m[0], "t-err"); i += m[0].length; continue; }
+      if ((m = /^\d+\.\d+/.exec(rest))) { push("tok", "FLOAT_LIT", m[0], "t-lit"); i += m[0].length; continue; }
+      if ((m = /^\d+/.exec(rest))) { push("tok", "INT_LIT", m[0], "t-lit"); i += m[0].length; continue; }
+      if (rest[0] === ".") { push("tok", "'.'", ".", "t-op"); i += 1; continue; }
+      if ((m = /^'([^'\\\n]|\\[ntr0\\'"])'/.exec(rest))) { push("tok", "CHAR_LIT", m[0], "t-lit"); i += m[0].length; continue; }
+      if ((m = /^'[^'\n]*'?/.exec(rest))) { push("err", "invalid character literal", m[0], "t-err"); i += m[0].length; continue; }
+      if ((m = /^"([^"\\\n]|\\.)*"/.exec(rest))) { push("tok", "STRING_LIT", m[0], "t-lit"); i += m[0].length; continue; }
+      if ((m = /^"([^"\\\n]|\\.)*/.exec(rest))) { push("err", "unterminated string literal", m[0], "t-err"); i += m[0].length; continue; }
+      if ((m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest))) {
+        var w = m[0];
+        if (KEYWORDS.indexOf(w) >= 0) push("tok", w.toUpperCase(), w, TYPES[w] ? "t-type" : (w === "true" || w === "false" ? "t-lit" : "t-kw"));
+        else push("tok", "ID", w, "t-id");
+        i += w.length; continue;
+      }
+      push("err", "illegal character", rest[0], "t-err"); i += 1;
+    }
+    return out;
+  }
+
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  /* ---------------- highlight C-- code blocks ---------------- */
+  document.querySelectorAll("code.cmm").forEach(function (el) {
+    var toks = tokenize(el.textContent);
+    el.innerHTML = toks.map(function (t) {
+      return t.cls ? '<span class="' + t.cls + '">' + esc(t.text) + "</span>" : esc(t.text);
+    }).join("");
+  });
+
+  /* ---------------- light highlighting for .l / .y snippets ---------------- */
+  document.querySelectorAll("code.grammar").forEach(function (el) {
+    var src = el.textContent, html = "", i = 0, m;
+    while (i < src.length) {
+      var rest = src.slice(i);
+      if ((m = /^\/\*[\s\S]*?\*\//.exec(rest))) { html += '<span class="t-com">' + esc(m[0]) + "</span>"; }
+      else if ((m = /^(%%|%\{|%\}|%[a-z]+)/.exec(rest))) { html += '<span class="t-dir">' + esc(m[0]) + "</span>"; }
+      else if ((m = /^'(\\.|[^'\\])'/.exec(rest))) { html += '<span class="t-op">' + esc(m[0]) + "</span>"; }
+      else if ((m = /^"(\\.|[^"\\])*"/.exec(rest))) { html += '<span class="t-lit">' + esc(m[0]) + "</span>"; }
+      else if ((m = /^\b[A-Z][A-Z_]+\b/.exec(rest))) { html += '<span class="t-tok">' + esc(m[0]) + "</span>"; }
+      else if ((m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest))) { html += esc(m[0]); }
+      else { m = [rest[0]]; html += esc(rest[0]); }
+      i += m[0].length;
+    }
+    el.innerHTML = html;
+  });
+
+  /* ---------------- playground ---------------- */
+  var srcEl = document.getElementById("pg-src"), outEl = document.getElementById("pg-out"), sumEl = document.getElementById("pg-sum");
+  function render() {
+    var toks = tokenize(srcEl.value).filter(function (t) { return t.kind === "tok" || t.kind === "err"; });
+    var errs = 0;
+    outEl.innerHTML = toks.map(function (t) {
+      if (t.kind === "err") { errs++; return '<tr><td>' + t.line + '</td><td class="t-err">ERROR</td><td class="t-err">' + esc(t.name + ": " + t.text) + "</td></tr>"; }
+      return "<tr><td>" + t.line + "</td><td>" + esc(t.name) + '</td><td class="' + t.cls + '">' + esc(t.text) + "</td></tr>";
+    }).join("");
+    var n = toks.length - errs;
+    sumEl.innerHTML = n + " tokens" + (errs ? ', <span class="bad">' + errs + " lexical error" + (errs > 1 ? "s" : "") + "</span>" : ", no lexical errors");
+  }
+  srcEl.addEventListener("input", render);
+  render();
+
+  /* ---------------- shift-reduce stepper ---------------- */
+  var STEPS = [
+    { s: [], in: ["ID x","'='","ID a","'+'","ID b","'*'","INT_LIT 2","';'"], a: "start", t: "start", w: "The stack is empty and all eight tokens are waiting. The highlighted token is the lookahead: the one the parser peeks at." },
+    { s: ["ID x"], in: ["'='","ID a","'+'","ID b","'*'","INT_LIT 2","';'"], a: "shift ID", t: "shift", w: "Nothing on the stack matches a rule yet, so it shifts the first token." },
+    { s: ["lvalue"], in: ["'='","ID a","'+'","ID b","'*'","INT_LIT 2","';'"], a: "reduce lvalue → ID", t: "reduce", w: "The lookahead is '=', so this ID must be something assigned to. It reduces by the rule lvalue : ID." },
+    { s: ["lvalue","'='"], in: ["ID a","'+'","ID b","'*'","INT_LIT 2","';'"], a: "shift '='", t: "shift", w: "The rule simple_stmt : lvalue '=' expr needs '=' next. Shift it." },
+    { s: ["lvalue","'='","ID a"], in: ["'+'","ID b","'*'","INT_LIT 2","';'"], a: "shift ID", t: "shift", w: "Now it needs an expr. An expr can start with an ID, so shift it." },
+    { s: ["lvalue","'='","lvalue"], in: ["'+'","ID b","'*'","INT_LIT 2","';'"], a: "reduce lvalue → ID", t: "reduce", w: "a is a plain variable (the lookahead is '+', not '(' for a call), so reduce it to lvalue ..." },
+    { s: ["lvalue","'='","expr"], in: ["'+'","ID b","'*'","INT_LIT 2","';'"], a: "reduce expr → lvalue", t: "reduce", w: "... and a variable used as a value is an expr." },
+    { s: ["lvalue","'='","expr","'+'"], in: ["ID b","'*'","INT_LIT 2","';'"], a: "shift '+'", t: "shift", w: "expr '+' expr is a rule, so shift the '+' and look for the right-hand expr." },
+    { s: ["lvalue","'='","expr","'+'","ID b"], in: ["'*'","INT_LIT 2","';'"], a: "shift ID", t: "shift", w: "Shift b." },
+    { s: ["lvalue","'='","expr","'+'","expr"], in: ["'*'","INT_LIT 2","';'"], a: "reduce ID → lvalue → expr", t: "reduce", w: "Two quick reductions, the same as for a: ID becomes lvalue, then expr." },
+    { s: ["lvalue","'='","expr","'+'","expr","'*'"], in: ["INT_LIT 2","';'"], a: "shift '*'", t: "shift", w: "The key moment. The stack ends in expr '+' expr, so it could reduce the addition now. But the lookahead is '*', which has higher precedence than '+'. So it shifts, and the multiplication gets done first." },
+    { s: ["lvalue","'='","expr","'+'","expr","'*'","INT_LIT 2"], in: ["';'"], a: "shift INT_LIT", t: "shift", w: "Shift the number." },
+    { s: ["lvalue","'='","expr","'+'","expr","'*'","expr"], in: ["';'"], a: "reduce INT_LIT → literal → expr", t: "reduce", w: "A number is a literal, and a literal is an expr." },
+    { s: ["lvalue","'='","expr","'+'","expr"], in: ["';'"], a: "reduce expr → expr '*' expr", t: "reduce", w: "The top three symbols are expr '*' expr. Reduce them to one expr. This is b * 2." },
+    { s: ["lvalue","'='","expr"], in: ["';'"], a: "reduce expr → expr '+' expr", t: "reduce", w: "Now the top is expr '+' expr. Reduce: a + (b * 2)." },
+    { s: ["simple_stmt"], in: ["';'"], a: "reduce simple_stmt → lvalue '=' expr", t: "reduce", w: "The whole assignment matches simple_stmt." },
+    { s: ["simple_stmt","';'"], in: [], a: "shift ';'", t: "shift", w: "The rule stmt : simple_stmt ';' needs the semicolon. Shift it." },
+    { s: ["stmt"], in: [], a: "reduce stmt → simple_stmt ';'", t: "accept", w: "One complete statement. If the ';' had been missing, the parser would have found an unexpected token here and called yyerror." }
+  ];
+  var idx = 0, prevLen = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  function sym(label, extra) {
+    var nt = /^[a-z]/.test(label);
+    return '<span class="sym' + (nt ? " nt" : "") + (extra || "") + '">' + esc(label) + "</span>";
+  }
+  function draw() {
+    var st = STEPS[idx], prev = idx > 0 ? STEPS[idx - 1] : null;
+    var fresh = st.t === "reduce" || st.t === "accept" ? st.s.length - 1 : (st.t === "shift" ? st.s.length - 1 : -1);
+    $("st-stack").innerHTML = st.s.length ? st.s.map(function (x, k) { return sym(x, k === fresh ? " fresh" : ""); }).join("") : '<span class="why" style="margin:0;min-height:0">(empty)</span>';
+    $("st-input").innerHTML = st.in.length ? st.in.map(function (x) { return sym(x); }).join("") : '<span class="why" style="margin:0;min-height:0">(all tokens used)</span>';
+    var act = $("st-action");
+    act.textContent = st.a;
+    act.className = "action " + (st.t === "start" ? "" : st.t);
+    $("st-why").textContent = st.w;
+    $("st-count").textContent = "step " + idx + " / " + (STEPS.length - 1);
+    $("st-prev").disabled = idx === 0;
+    $("st-next").disabled = idx === STEPS.length - 1;
+  }
+  $("st-next").addEventListener("click", function () { if (idx < STEPS.length - 1) { idx++; draw(); } });
+  $("st-prev").addEventListener("click", function () { if (idx > 0) { idx--; draw(); } });
+  $("st-reset").addEventListener("click", function () { idx = 0; draw(); });
+  $("stepper").addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { $("st-next").click(); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { $("st-prev").click(); e.preventDefault(); }
+  });
+  draw();
+})();
+</script>

@@ -1,0 +1,5 @@
+// EXPECT-LINE: 4
+class A {
+    int x;
+    x = 5;
+};

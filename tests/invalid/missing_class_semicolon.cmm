@@ -1,0 +1,5 @@
+// EXPECT-LINE: 5
+class A {
+    int x;
+}
+int main() { return 0; }

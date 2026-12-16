@@ -1,0 +1,64 @@
+/*
+ * Combined demo: every construct supported by C--.
+ */
+const int LIMIT = 5;
+
+class Counter {
+private:
+    int count;
+    int step;
+public:
+    Counter(int s) {
+        count = 0;
+        step = s;
+    }
+    void tick() { count += step; }
+    int value() { return count; }
+    bool reached(int target) { return count >= target; }
+};
+
+int square(int n) {
+    return n * n;
+}
+
+int main() {
+    Counter c(2);
+    int total = 0;
+
+    for (int i = 0; i < LIMIT; i++) {
+        c.tick();
+        total += square(i);
+    }
+
+    while (!c.reached(20)) {
+        c.tick();
+    }
+
+    repeat {
+        total--;
+    } until (total <= 0 || total % 7 == 0);
+
+    {
+        int scoped = c.value();
+        if (scoped > 10 && total != 0) {
+            print("big");
+        } else if (scoped == 10) {
+            print("ten");
+        } else {
+            print("small");
+        }
+    }
+
+    switch (total % 3) {
+        case 0: print("zero"); break;
+        case 1: print("one"); break;
+        default: print("two");
+    }
+
+    float avg = total / 2.0;
+    char ch = 'x';
+    bool flag = true;
+    string msg = "done";
+    print(msg);
+    return 0;
+}

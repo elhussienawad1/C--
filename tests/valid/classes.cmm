@@ -1,0 +1,56 @@
+// classes: fields, methods, constructors, access labels, objects, member access
+class Point {
+private:
+    int x;
+    int y;
+public:
+    const int DIM = 2;
+
+    Point(int a, int b) {
+        x = a;
+        y = b;
+    }
+
+    int getX() { return x; }
+    int getY() { return y; }
+
+    void move(int dx, int dy) {
+        x += dx;
+        y += dy;
+    }
+
+    int sum() {
+        return x + y;
+    }
+};
+
+class Rect {
+public:
+    Point topLeft;
+    Point bottomRight;
+    string label = "rect";
+
+    Point corner() {
+        return topLeft;
+    }
+
+    int width() {
+        return bottomRight.getX() - topLeft.getX();
+    }
+};
+
+int main() {
+    Point p;
+    Point q(1, 2), r(3, 4);
+    Rect box;
+
+    q.move(5, 5);
+    int s = q.sum() + r.getX();
+
+    box.label = "box";
+    box.topLeft.move(1, 1);
+    box.bottomRight = r;
+    int w = box.width();
+    print(box.topLeft.getY());
+    return 0;
+}

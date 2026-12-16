@@ -1,0 +1,5 @@
+// EXPECT-LINE: 3
+int main() {
+    /* never closed
+    return 0;
+}

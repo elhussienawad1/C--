@@ -1,0 +1,18 @@
+// nested blocks; declarations may appear anywhere in a block
+int x = 1;
+
+int main() {
+    int x = 2;
+    {
+        int x = 3;
+        int y = x + 1;
+        {
+            int z = y * 2;
+            print(z);
+        }
+        float w = 1.5;
+    }
+    print(x);
+    int late = 10;
+    return late;
+}
