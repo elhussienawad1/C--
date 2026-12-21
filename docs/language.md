@@ -1,13 +1,16 @@
-# C-- (C Minus Minus) — Language Reference (Phase I)
+# C-- (C Minus Minus) — Language Reference (Phase II)
+
+> Phase II adds the symbol table, quadruple generation, syntax error recovery and the semantic analyzer. See `report.md` for the full project report (tokens, quadruples, classes, symbol table and error checks).
 
 C-- is a small C++-style language built with **Flex** (lexer) and **Bison** (parser), with all code compiled as C++ by g++. Source files use the `.cmm` extension.
 
 ## Build and run
 ```
 make                        # builds ./compiler
-./compiler file.cmm         # prints "Parse successful" or the errors
+./compiler file.cmm         # errors, quadruples and symbol table
 ./compiler -t file.cmm      # also prints the token stream
-make test                   # runs every program in tests/valid and tests/invalid
+make test                   # runs every program under tests/
+python3 gui/cmm_gui.py      # graphical interface
 ```
 
 ## Tokens

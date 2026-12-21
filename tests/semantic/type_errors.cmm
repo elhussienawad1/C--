@@ -1,0 +1,26 @@
+// improper usage of variables regarding their type
+// EXPECT-LINE: 15
+// EXPECT-LINE: 16
+// EXPECT-LINE: 17
+// EXPECT-LINE: 18
+// EXPECT-LINE: 19
+// EXPECT-LINE: 20
+// EXPECT-LINE: 21
+// EXPECT: cannot assign a value of type 'string' to variable 'n' of type 'int'
+int main() {
+    int n = 1;
+    float f = 2.5;
+    bool b = true;
+    string s = "hi";
+    n = "text";                // string -> int
+    n = f;                     // float -> int (narrowing not allowed)
+    b = n + b;                 // int + bool
+    if (n) { print(n); }       // condition must be bool
+    s = s - "x";               // '-' on strings
+    n = f % 2;                 // '%' on float
+    b = !n;                    // '!' on int
+    f = n;                     // OK: int -> float (ITOF)
+    print(f);
+    print(s);
+    return 0;
+}

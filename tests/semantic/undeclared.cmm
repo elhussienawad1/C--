@@ -1,0 +1,12 @@
+// undeclared variables, functions and classes
+// EXPECT-LINE: 7
+// EXPECT-LINE: 8
+// EXPECT-LINE: 9
+// EXPECT: undeclared identifier 'y'
+int main() {
+    int x = y + 1;
+    x = missing(2);
+    Shape s;
+    print(x);
+    return 0;
+}

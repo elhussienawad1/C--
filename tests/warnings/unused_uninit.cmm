@@ -1,0 +1,19 @@
+// warnings only (compilation succeeds): unused variables, use before
+// initialization, missing return, missing main is not tested here
+// EXPECT: variable 'unused' is declared but never used
+// EXPECT: variable 'u' is used before being initialized
+// EXPECT: function 'pick' may reach its end without returning a value
+// EXPECT: object 'spare' is declared but never used
+class P { public: int v; };
+int pick(bool b) {
+    if (b) { return 1; }
+}
+int main() {
+    int unused = 5;
+    int u;
+    int w = u + 1;
+    P spare;
+    print(w);
+    print(pick(true));
+    return 0;
+}

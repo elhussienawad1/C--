@@ -1,0 +1,22 @@
+// break/continue placement, switch rules, missing return value
+// EXPECT-LINE: 10
+// EXPECT-LINE: 11
+// EXPECT-LINE: 16
+// EXPECT-LINE: 18
+// EXPECT-LINE: 21
+// EXPECT: 'break' outside a loop or switch
+int main() {
+    int x = 1;
+    break;
+    continue;
+    switch (x) {
+        case 1: print(1); break;
+        case 2:
+            continue;
+        case 1: print(2);
+    }
+    switch (x) { case 'a': print(3); }
+    float f = 1.5;
+    print(f);
+    return;
+}

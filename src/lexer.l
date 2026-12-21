@@ -1,12 +1,17 @@
 %{
 /*
  * C-- (C Minus Minus) lexical analyzer
+ *
+ * Phase II: every token also records its line in yylloc so the parser can
+ * attach exact line numbers to tree nodes (used in semantic error messages).
  */
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
 #include "parser.tab.h"
+
+#define YY_USER_ACTION  yylloc.first_line = yylloc.last_line = yylineno;
 
 int lex_errors = 0;
 static int comment_start_line = 0;

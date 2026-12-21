@@ -1,0 +1,20 @@
+// variable declaration conflicts (same scope), parameters, functions
+// EXPECT-LINE: 7
+// EXPECT-LINE: 10
+// EXPECT-LINE: 13
+// EXPECT: redeclaration of 'x'
+int f(int a) {
+    int a = 2;                 // clashes with the parameter
+    return a;
+}
+int f() { return 0; }          // function declared twice
+int main() {
+    int x = 1;
+    float x = 2.0;             // same scope
+    {
+        int x = 3;             // OK: inner scope shadows
+        print(x);
+    }
+    print(x);
+    return 0;
+}

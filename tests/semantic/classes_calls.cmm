@@ -1,0 +1,29 @@
+// method and constructor calls: number and types of arguments
+// EXPECT-LINE: 19
+// EXPECT-LINE: 20
+// EXPECT-LINE: 21
+// EXPECT-LINE: 22
+// EXPECT-LINE: 23
+// EXPECT: method 'Vec.scale' expects 1 argument(s) but 2 were given
+// EXPECT: argument 1 of method 'Vec.add': cannot convert 'string' to 'Vec'
+class Vec {
+public:
+    float x; float y;
+    Vec(float a, float b) { x = a; y = b; }
+    void scale(float k) { x *= k; y *= k; }
+    void add(Vec o) { x += o.x; y += o.y; }
+};
+class Empty { };
+int main() {
+    Vec v(1.0, 2.0);
+    v.scale(2.0, 3.0);         // too many arguments
+    v.add("oops");             // wrong argument type
+    Vec w(1.0);                // constructor: too few arguments
+    Empty e(5);                // class has no constructor
+    int k(3);                  // int is not a class
+    v.add(v);                  // OK
+    v.scale(2);                // OK: int -> float
+    print(w.x);
+    print(e);
+    return 0;
+}

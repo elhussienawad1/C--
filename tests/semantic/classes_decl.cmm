@@ -1,0 +1,25 @@
+// class declaration errors
+// EXPECT-LINE: 11
+// EXPECT-LINE: 13
+// EXPECT-LINE: 14
+// EXPECT-LINE: 15
+// EXPECT-LINE: 16
+// EXPECT: duplicate declaration of class 'A'
+class A {
+    int v;
+};
+class A { };                   // duplicate class
+class B {
+    int v;
+    float v;                   // duplicate member
+    Ghost g;                   // undeclared class as attribute type
+    B inner;                   // class containing itself
+    int m() { return 1; }
+};
+int main() {
+    A a;
+    B b;
+    print(b.m());              // members are private by default
+    a = b;                     // different classes
+    return 0;
+}

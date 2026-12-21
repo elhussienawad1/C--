@@ -1,0 +1,35 @@
+// object member access: undeclared attributes/methods, private members,
+// attribute type compatibility, calling attributes / reading methods
+// EXPECT-LINE: 24
+// EXPECT-LINE: 25
+// EXPECT-LINE: 26
+// EXPECT-LINE: 27
+// EXPECT-LINE: 28
+// EXPECT-LINE: 29
+// EXPECT-LINE: 30
+// EXPECT-LINE: 32
+// EXPECT: class 'Account' has no attribute named 'owner'
+// EXPECT: attribute 'balance' of class 'Account' is private
+// EXPECT: cannot assign a value of type 'string' to attribute 'Account.id' of type 'int'
+class Account {
+    float balance;
+    void audit() { }
+public:
+    int id;
+    void deposit(float amount) { balance += amount; }
+    float get() { return balance; }
+};
+int main() {
+    Account acc;
+    acc.owner = "me";          // undeclared attribute
+    acc.withdraw(5.0);         // undeclared method
+    acc.balance = 100.0;       // private attribute
+    acc.audit();               // private method
+    acc.id = "seven";          // attribute type mismatch
+    acc.id();                  // attribute called as method
+    float x = acc.get + 1.0;   // method used as attribute
+    int n = 3;
+    n.id = 4;                  // not an object
+    print(x);
+    return 0;
+}

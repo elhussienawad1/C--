@@ -1,0 +1,10 @@
+// assignment to constants
+// EXPECT-LINE: 7
+// EXPECT-LINE: 8
+// EXPECT: cannot assign to constant 'MAX'
+const int MAX = 10;
+int main() {
+    MAX = 20;
+    MAX++;
+    return MAX;
+}

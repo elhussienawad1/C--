@@ -1,0 +1,19 @@
+// function calls: argument count/type, return types, void values
+// EXPECT-LINE: 13
+// EXPECT-LINE: 14
+// EXPECT-LINE: 15
+// EXPECT-LINE: 16
+// EXPECT-LINE: 9
+// EXPECT: function 'add' expects 2 argument(s) but 3 were given
+int add(int a, int b) { return a + b; }
+void log(string m) { print(m); return 1; }
+string name() { return "x"; }
+int main() {
+    int r;
+    r = add(1, 2, 3);
+    r = add("a", 2);
+    r = log("hi");
+    r = name();
+    print(r);
+    return 0;
+}
