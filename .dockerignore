@@ -1,0 +1,10 @@
+# only Makefile, run_tests.sh, src/ and tests/ are needed in the image;
+# never copy a host-built (e.g. macOS) binary or generated parser files
+.git
+compiler
+build/
+docs/
+gui/
+submission/
+__pycache__/
+.DS_Store

@@ -12,6 +12,7 @@
  */
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>      /* strdup: not pulled in implicitly on Linux */
 #include <string>
 #include "ast.h"
 

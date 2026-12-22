@@ -51,6 +51,8 @@ make                         # builds ./compiler (needs Flex, Bison ≥ 3, g++)
 make test                    # runs every program under tests/
 ```
 
+**Docker (any OS, no local Flex/Bison/g++ needed):** `./docker.sh test` builds the image (Debian, Bison 3.8) and runs the test suite; `./docker.sh [-t] [-o dir] file.cmm` compiles a file; `./docker.sh shell` opens a shell in the container.
+
 **GUI (optional):** `python3 gui/cmm_gui.py [file.cmm]` opens a desktop front end (Tkinter, standard library only). It has a code editor with line numbers and syntax highlighting, an example picker for every program under `tests/`, and a Compile button (Ctrl/Cmd+Enter). Results appear in tabs: Errors & Warnings (click one to jump to its line; error lines are highlighted in the editor), Quadruples, Symbol Table (double-click a symbol to jump to its declaration), Tokens and Raw Output.
 
 Exit code: `0` when there are no errors (warnings are allowed), `1` otherwise. When there are lexical or syntax errors, semantic analysis and code generation are skipped.
